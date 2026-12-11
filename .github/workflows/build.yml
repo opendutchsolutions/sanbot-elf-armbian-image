@@ -28,7 +28,9 @@ jobs:
       # KERNEL_BTF=yes: the kernel comes prebuilt from Armbian; this only skips
       # a free-RAM check the runner fails.
       - run: ./build.sh KERNEL_BTF=yes COMPRESS_OUTPUTIMAGE=sha,xz
-      - uses: actions/upload-artifact@v4
+      # Pull requests only check that the image builds.
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
         with:
           name: image
           path: work/build/output/images/*.img.xz*
