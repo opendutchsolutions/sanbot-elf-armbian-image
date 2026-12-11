@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # The runner has ~14 GB free; an Armbian build needs more.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune -af
+          df -h /
+      # Armbian names cached packages after a hash of their inputs, so a
+      # stale entry is never used: U-Boot only rebuilds when its patches change.
+      - uses: actions/cache@v4
+        with:
+          path: work/build/output/packages-hashed
+          key: packages-${{ hashFiles('build.sh', 'userpatches/**') }}
+          restore-keys: packages-
+      # KERNEL_BTF=yes: the kernel comes prebuilt from Armbian; this only skips
+      # a free-RAM check the runner fails.
+      - run: ./build.sh KERNEL_BTF=yes COMPRESS_OUTPUTIMAGE=sha,xz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image
+          path: work/build/output/images/*.img.xz*
+          compression-level: 0
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes work/build/output/images/*.img.xz*
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+permissions:
+  contents: write
