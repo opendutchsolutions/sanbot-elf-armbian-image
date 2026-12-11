@@ -23,8 +23,8 @@ BSP_DEBS=/path/to/debs ./build.sh       # with locally built sanbot-elf-bsp pack
 
 The image ends up in `work/build/output/images/`.
 
-CI builds the image on every push and pull request (download it from the run's
-`image` artifact). Tags `vX.Y.Z` attach the xz-compressed image to a GitHub release.
+CI builds the image for every pull request. Runs on `main` (after a merge) keep it as
+the `image` artifact. Tags `vX.Y.Z` attach the xz-compressed image to a GitHub release.
 
 | Pinned | Where |
 |---|---|
