@@ -1,0 +1,34 @@
+#!/bin/bash
+# build.sh - build an Armbian image for the Sanbot Elf tablet.
+#
+#   ./build.sh [compile.sh options]          downloads the pinned sanbot-elf-bsp release
+#   BSP_DEBS=/path/to/debs ./build.sh        uses local sanbot-elf-bsp packages instead
+#
+# Output in work/build/output/images. Needs Docker (Armbian builds inside a container).
+#
+# SPDX-License-Identifier: GPL-2.0
+set -euo pipefail
+ARMBIAN_REF=v26.11.0-trunk.159
+BSP_VERSION=0.1.0
+BSP_URL=https://github.com/opendutchsolutions/sanbot-elf-bsp/releases/download/v$BSP_VERSION
+HERE=$(cd "$(dirname "$0")" && pwd)
+B=$HERE/work/build
+
+if [ ! -d "$B" ]; then
+  git clone -q --depth 1 --branch "$ARMBIAN_REF" https://github.com/armbian/build.git "$B"
+fi
+
+rm -rf "$B/userpatches"
+cp -a "$HERE/userpatches" "$B/userpatches"
+mkdir -p "$B/userpatches/overlay"
+if [ -n "${BSP_DEBS:-}" ]; then
+  cp "$BSP_DEBS"/sanbot-elf-*.deb "$B/userpatches/overlay/"
+else
+  for p in sanbot-elf-bsp-dkms sanbot-elf-dtb; do
+    curl -fL -o "$B/userpatches/overlay/${p}_${BSP_VERSION}_all.deb" "$BSP_URL/${p}_${BSP_VERSION}_all.deb"
+  done
+fi
+
+cd "$B"
+./compile.sh build BOARD=sanbot-elf BRANCH=current RELEASE=trixie \
+  BUILD_MINIMAL=no BUILD_DESKTOP=no KERNEL_CONFIGURE=no INSTALL_HEADERS=yes "$@"
