@@ -24,7 +24,7 @@ mkdir -p "$B/userpatches/overlay"
 if [ -n "${BSP_DEBS:-}" ]; then
   cp "$BSP_DEBS"/sanbot-elf-*.deb "$B/userpatches/overlay/"
 else
-  for p in sanbot-elf-bsp-dkms sanbot-elf-dtb sanbot-elf-usb-gadget; do
+  for p in sanbot-elf-bsp-dkms sanbot-elf-dtb sanbot-elf-usb-gadget sanbot-elf-firmware; do
     curl -fL -o "$B/userpatches/overlay/${p}_${BSP_VERSION}_all.deb" "$BSP_URL/${p}_${BSP_VERSION}_all.deb"
   done
 fi
