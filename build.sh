@@ -14,8 +14,13 @@ BSP_URL=https://github.com/opendutchsolutions/sanbot-elf-bsp/releases/download/v
 HERE=$(cd "$(dirname "$0")" && pwd)
 B=$HERE/work/build
 
-if [ ! -d "$B" ]; then
-  git clone -q --depth 1 --branch "$ARMBIAN_REF" https://github.com/armbian/build.git "$B"
+# Fetch into the folder rather than clone: CI restores its package cache into
+# work/build/output before this runs.
+if [ ! -f "$B/compile.sh" ]; then
+  mkdir -p "$B"
+  git -C "$B" init -q
+  git -C "$B" fetch -q --depth 1 https://github.com/armbian/build.git "refs/tags/$ARMBIAN_REF"
+  git -C "$B" checkout -q FETCH_HEAD
 fi
 
 rm -rf "$B/userpatches"
