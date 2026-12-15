@@ -9,7 +9,7 @@
 # SPDX-License-Identifier: GPL-2.0
 set -euo pipefail
 ARMBIAN_REF=v26.11.0-trunk.159
-BSP_VERSION=0.2.0
+BSP_VERSION=0.3.0
 BSP_URL=https://github.com/opendutchsolutions/sanbot-elf-bsp/releases/download/v$BSP_VERSION
 HERE=$(cd "$(dirname "$0")" && pwd)
 B=$HERE/work/build
@@ -29,8 +29,10 @@ mkdir -p "$B/userpatches/overlay"
 if [ -n "${BSP_DEBS:-}" ]; then
   cp "$BSP_DEBS"/sanbot-elf-*.deb "$B/userpatches/overlay/"
 else
-  for p in sanbot-elf-bsp-dkms sanbot-elf-dtb sanbot-elf-usb-gadget sanbot-elf-firmware; do
-    curl -fL -o "$B/userpatches/overlay/${p}_${BSP_VERSION}_all.deb" "$BSP_URL/${p}_${BSP_VERSION}_all.deb"
+  for p in sanbot-elf-bsp-dkms:all sanbot-elf-dtb:all sanbot-elf-usb-gadget:all \
+           sanbot-elf-firmware:all sanbot-elf-camera:armhf; do
+    f=${p%:*}_${BSP_VERSION}_${p#*:}.deb
+    curl -fL -o "$B/userpatches/overlay/$f" "$BSP_URL/$f"
   done
 fi
 
